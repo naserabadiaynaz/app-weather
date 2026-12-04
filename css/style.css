@@ -1,0 +1,52 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f5f9;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.weather-card {
+    width: 350px;
+    padding: 30px;
+    background-color: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.weather-card h1 {
+    font-size: 24px;
+    margin-bottom: 25px;
+}
+
+.current-weather {
+    margin-bottom: 25px;
+}
+
+.temperature {
+    font-size: 65px;
+    font-weight: bold;
+}
+
+.unit {
+    font-size: 25px;
+}
+
+.description {
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+.temperature-range {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+}
