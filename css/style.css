@@ -278,3 +278,12 @@ body {
  } 
 
 }
+.weather-status {
+  text-align: center;
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 20px;
+}
+.weather-status[hidden] {
+  display: none;
+}

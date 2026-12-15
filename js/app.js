@@ -1,64 +1,148 @@
-const cities = { 
+const cities = {
 
- sanandaj: { 
+  sanandaj: {
+    name: "سنندج",
+    latitude: 35.3116,
+    longitude: 46.9965
+  },
 
- name: "سنندج", 
+  tehran: {
+    name: "تهران",
+    latitude: 35.6892,
+    longitude: 51.3890
+  }
 
- today: {
- temperature: 12,
- description: "ابری",
- min: 7,
- max: 16
- }, 
+}; 
+function getWeatherUrl(city) {
 
- forecast: [ 
+  const params = new URLSearchParams({
 
- { day: "شنبه", icon: "☀️", min: 7, max: 16 }, 
+    latitude: city.latitude,
+    longitude: city.longitude,
 
- { day: "یکشنبه", icon: "🌤️", min: 8, max: 18 }, 
+    current: "temperature_2m,weather_code",
 
- { day: "دوشنبه", icon: "☁️", min: 6, max: 14 }, 
+    daily: "temperature_2m_min,temperature_2m_max,weather_code",
 
- { day: "سه‌شنبه", icon: "🌧️", min: 5, max: 12 }, 
+    timezone: "auto",
 
- { day: "چهارشنبه", icon: "☀️", min: 9, max: 19 }, 
+    forecast_days: "7"
 
- { day: "پنجشنبه", icon: "🌤️", min: 10, max: 20 } 
- ] 
+  });
 
- },
+    return `https://api.open-meteo.com/v1/forecast?${params}`;
 
+}
+async function fetchWeather(city) {
 
- tehran: { 
+  const weatherStatus =
+    document.querySelector("#weatherStatus");
 
- name: "تهران", 
+  weatherStatus.hidden = false;
+  weatherStatus.textContent = "در حال دریافت اطلاعات...";
 
- today: {
- temperature: 22,
- description: "آفتابی",
- min: 15,
- max: 27
- }, 
+  try {
 
- forecast: [ 
+    const response = await fetch(getWeatherUrl(city));
 
- { day: "شنبه", icon: "☀️", min: 15, max: 27 }, 
+    if (!response.ok) {
+      throw new Error("خطا در دریافت اطلاعات");
+    }
 
- { day: "یکشنبه", icon: "☀️", min: 16, max: 28 }, 
+    const data = await response.json();
 
- { day: "دوشنبه", icon: "🌤️", min: 14, max: 25 }, 
+    console.log(data);
 
- { day: "سه‌شنبه", icon: "☁️", min: 13, max: 23 }, 
+    weatherStatus.hidden = true;
 
- { day: "چهارشنبه", icon: "🌧️", min: 12, max: 20 }, 
+    return data;
 
- { day: "پنجشنبه", icon: "☀️", min: 16, max: 29 } 
+  } catch (error) {
 
- ] 
+    weatherStatus.textContent =
+      "دریافت اطلاعات ناموفق بود. اتصال اینترنت را بررسی کنید.";
 
- } 
+    console.error(error);
 
-};
+  }
+
+}
+function getWeatherInfo(code) {
+
+  if (code === 0) {
+    return { description: "آفتابی", icon: "☀️" };
+  }
+
+  if ([1, 2].includes(code)) {
+    return { description: "نیمه‌ابری", icon: "🌤️" };
+  }
+
+  if (code === 3) {
+    return { description: "ابری", icon: "☁️" };
+  }
+
+  if ([45, 48].includes(code)) {
+    return { description: "مه‌آلود", icon: "🌫️" };
+  }
+
+  if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
+    return { description: "بارانی", icon: "🌧️" };
+  }
+
+  if ([71, 73, 75, 77, 85, 86].includes(code)) {
+    return { description: "برفی", icon: "❄️" };
+  }
+
+  if ([95, 96, 99].includes(code)) {
+    return { description: "طوفانی", icon: "⛈️" };
+  }
+
+  return { description: "نامشخص", icon: "🌡️" };
+
+}
+function formatWeatherData(data) {
+
+  const current = data.current;
+  const daily = data.daily;
+
+  const todayWeather = getWeatherInfo(
+    current.weather_code
+  );
+
+  const today = {
+    temperature: current.temperature_2m,
+    description: todayWeather.description,
+    min: daily.temperature_2m_min[0],
+    max: daily.temperature_2m_max[0]
+  };
+
+  const forecast = [];
+
+  for (let i = 1; i < 7; i++) {
+
+    const weather = getWeatherInfo(
+      daily.weather_code[i]
+    );
+
+    forecast.push({
+      day: new Date(
+        daily.time[i]
+      ).toLocaleDateString("fa-IR", {
+        weekday: "long"
+      }),
+
+      icon: weather.icon,
+
+      min: daily.temperature_2m_min[i],
+
+      max: daily.temperature_2m_max[i]
+    });
+
+  }
+
+  return { today, forecast };
+
+}
 const temperatureElement =
   document.querySelector(".temperature");
 
@@ -163,34 +247,57 @@ cityButton.addEventListener("click", function() {
  ); 
 
 });
-cityOptions.forEach(function(option) { 
+async function loadCityWeather(selectedCity) {
 
- option.addEventListener("click", function() { 
+  const cityData = cities[selectedCity];
 
- const selectedCity = option.dataset.city; 
+  cityNameElement.textContent = cityData.name;
+  document.querySelector(".temperature").textContent = "--";
+  document.querySelector(".description").textContent = "در انتظار اطلاعات...";
+  document.querySelector(".min").textContent = "--";
+  document.querySelector(".max").textContent = "--";
+  document.querySelector("#forecastContainer").innerHTML = "";
 
- const cityData = cities[selectedCity];
+  const data = await fetchWeather(cityData);
 
- cityNameElement.textContent = cityData.name;
+  if (!data) {
+    return;
+  }
 
- renderCurrent(cityData.today); 
+  const weather = formatWeatherData(data);
 
- renderForecast(cityData.forecast);
+  renderCurrent(weather.today);
 
- cityMenu.hidden = true; 
+  renderForecast(weather.forecast);
 
- cityButton.setAttribute("aria-expanded", "false"); 
+}
 
- }); 
+
+// Select City
+
+cityOptions.forEach(function(option) {
+
+  option.addEventListener("click", async function() {
+
+    const selectedCity = option.dataset.city;
+
+    await loadCityWeather(selectedCity);
+
+    cityMenu.hidden = true;
+
+    cityButton.setAttribute("aria-expanded", "false");
+
+  });
 
 });
-const initialCity = cities.sanandaj; 
 
-cityNameElement.textContent = initialCity.name; 
 
-renderCurrent(initialCity.today); 
+// Initial Weather
 
-renderForecast(initialCity.forecast);
+loadCityWeather("sanandaj");
+
+
+// Display Current Date
 
 todayDate.textContent =
- new Date().toLocaleDateString("fa-IR");
+  new Date().toLocaleDateString("fa-IR");
