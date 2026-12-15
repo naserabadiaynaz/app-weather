@@ -1,39 +1,119 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Weather App</title>
+  <title>Weather App</title>
 
-    <link rel="stylesheet" href="css/style.css">
-    
+  <link rel="stylesheet" href="css/style.css">
 
-    
+  <script src="js/app.js" defer></script>
 </head>
 
 <body>
 
-    <main>
-        
+  <main class="container">
+
     <section class="weather-card">
+
+      <!-- Header -->
+      <header class="header">
+
+        <div class="date-section">
+          <p id="todayDate"></p>
+        </div>
+
+        <!-- City Selector -->
+        <div class="city-selector">
+
+          <button
+            id="cityButton"
+            class="city-button"
+            type="button"
+            aria-expanded="false"
+          >
+            <span id="cityName">سنندج</span>
+            <span class="arrow">⌄</span>
+          </button>
+
+          <div id="cityMenu" class="city-menu" hidden>
+
+            <button
+              class="city-option"
+              type="button"
+              data-city="sanandaj"
+            >
+              سنندج
+            </button>
+
+            <button
+              class="city-option"
+              type="button"
+              data-city="tehran"
+            >
+              تهران
+            </button>
+
+          </div>
+
+        </div>
+
+      </header>
+
+
+      <!-- Current Weather -->
+      <section class="current-weather">
 
         <h1>هوای امروز</h1>
 
-        <div class="current-weather">
-            <span class="temperature">24</span>
-            <span class="unit">°C</span>
-            <p class="description">آفتابی</p>
+        <div class="temperature-section">
+
+          <span class="temperature">12</span>
+
+          <span class="unit">°C</span>
+
         </div>
 
-        <div class="temperature-range">
-            <p>کمینه: <span class="min">18</span>°</p>
-            <p>بیشینه: <span class="max">28</span>°</p>
+        <p class="description">ابری</p>
+
+      </section>
+
+
+      <!-- Temperature Range -->
+      <div class="temperature-range">
+
+        <p>
+          کمینه:
+          <span class="min">7</span>°
+        </p>
+
+        <p>
+          بیشینه:
+          <span class="max">16</span>°
+        </p>
+
+      </div>
+
+
+      <!-- Forecast -->
+      <section class="forecast-section">
+
+        <h2>پیش‌بینی شش روز آینده</h2>
+
+        <div
+          id="forecastContainer"
+          class="forecast-container"
+        >
+
         </div>
+
+      </section>
 
     </section>
-    </main>
-    <script src="js/app.js"></script>
+
+  </main>
 
 </body>
 </html>
