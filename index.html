@@ -24,20 +24,15 @@
         <!-- Header -->
         <header class="header">
 
-            <div class="today-date" id="todayDate"></div>
+            <div class="date-time">
+                <div class="today-date" id="todayDate"></div>
+                <div class="current-clock" id="currentClock"></div>
+            </div>
 
             <!-- Search -->
             <div class="search-wrapper">
 
                 <div class="search-box">
-
-                    <input
-                        type="text"
-                        id="cityInput"
-                        placeholder="تهران، تهران"
-                        autocomplete="off"
-                    >
-
                     <svg
                         class="location-icon"
                         viewBox="0 0 24 24"
@@ -48,6 +43,15 @@
                         <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
                         <circle cx="12" cy="10" r="2.5"/>
                     </svg>
+
+                    <input
+                        type="text"
+                        id="cityInput"
+                        placeholder="تهران، تهران"
+                        autocomplete="off"
+                    >
+
+                    
 
                 </div>
 

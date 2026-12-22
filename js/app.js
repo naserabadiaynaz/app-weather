@@ -1,4 +1,3 @@
-
 const cities = [
     {
         name: "تهران",
@@ -44,7 +43,24 @@ const minTemp = document.getElementById("minTemp");
 
 const todayDate = document.getElementById("todayDate");
 const forecastList = document.getElementById("forecastList");
+const currentClock = document.getElementById("currentClock");
 
+function updateClock() {
+
+    const now = new Date();
+
+    currentClock.textContent = new Intl.DateTimeFormat("fa-IR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+    }).format(now);
+
+}
+
+updateClock();
+
+setInterval(updateClock, 1000);
 
 // SVG icons
 
@@ -82,8 +98,20 @@ function getIconPath(iconName) {
 
 // Current city
 
-let selectedCity = cities[0];
+let savedCity = null;
 
+try {
+    savedCity = JSON.parse(
+        localStorage.getItem("selectedCity")
+    );
+} catch (error) {
+    savedCity = null;
+}
+
+let selectedCity = cities.find(city =>
+    city.name === savedCity?.name &&
+    city.province === savedCity?.province
+) || cities[0];
 
 // Persian numbers
 
@@ -249,23 +277,54 @@ function getPersianDate(date) {
     const currentDate = new Date(date + "T12:00:00");
 
     return new Intl.DateTimeFormat("fa-IR", {
-
+        calendar: "persian",
         weekday: "long",
         day: "numeric",
-        month: "long"
-
+        month: "long",
+        year: "numeric"
     }).format(currentDate);
 
 }
+function updatePersianDate() {
+
+    const now = new Date();
+
+    todayDate.textContent = new Intl.DateTimeFormat("fa-IR", {
+        calendar: "persian",
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    }).format(now);
+
+}
+updatePersianDate();
+
+setInterval(updatePersianDate, 60000);
 
 
 // Update background
 
-function updateBackground(isDay) {
+function updateBackground() {
+
+    const now = new Date();
+
+    const hour = now.getHours();
+
+    const isDay = hour >= 6 && hour < 18;
 
     document.body.classList.toggle("night", !isDay);
 
 }
+function checkTimeTheme() {
+
+    updateBackground();
+
+}
+
+checkTimeTheme();
+
+setInterval(checkTimeTheme, 30000);
 
 
 // Display current weather
@@ -275,14 +334,16 @@ function displayCurrentWeather(data) {
     const current = data.current;
     const daily = data.daily;
 
-    const isDay = current.is_day === 1;
+    const hour = new Date().getHours();
+
+    const isDay = hour >= 6 && hour < 18;
 
     const weather = getWeatherInfo(
-        current.weather_code,
-        isDay
+     current.weather_code,
+     isDay
     );
 
-    updateBackground(isDay);
+updateBackground();
 
     currentTemp.textContent =
         `${toPersianNumber(Math.round(current.temperature_2m))}°`;
@@ -373,6 +434,14 @@ async function loadWeather(city) {
 
     selectedCity = city;
 
+    localStorage.setItem(
+    "selectedCity",
+    JSON.stringify({
+        name: city.name,
+        province: city.province
+    })
+);
+
     cityInput.value = `${city.name}، ${city.province}`;
 
     cityDropdown.classList.remove("show");
@@ -450,9 +519,9 @@ function displayCities(searchText = "") {
 
         option.innerHTML = `
 
-            <span>${city.name}، ${city.province}</span>
-
             ${createLocationIcon()}
+            
+            <span>${city.name}، ${city.province}</span>
 
         `;
 
@@ -498,7 +567,17 @@ cityInput.addEventListener("input", () => {
     displayCities(cityInput.value);
 
 });
+cityInput.addEventListener("keydown", event => {
 
+    if (event.key === "Escape") {
+
+        cityDropdown.classList.remove("show");
+
+        cityInput.blur();
+
+    }
+
+});
 
 // Close dropdown
 
@@ -515,4 +594,4 @@ document.addEventListener("click", event => {
 
 // Initial city
 
-loadWeather(cities[0]);
+loadWeather(selectedCity);
