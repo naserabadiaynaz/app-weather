@@ -43,24 +43,6 @@ const minTemp = document.getElementById("minTemp");
 
 const todayDate = document.getElementById("todayDate");
 const forecastList = document.getElementById("forecastList");
-const currentClock = document.getElementById("currentClock");
-
-function updateClock() {
-
-    const now = new Date();
-
-    currentClock.textContent = new Intl.DateTimeFormat("fa-IR", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false
-    }).format(now);
-
-}
-
-updateClock();
-
-setInterval(updateClock, 1000);
 
 // SVG icons
 
@@ -276,27 +258,24 @@ function getPersianDate(date) {
 
     const currentDate = new Date(date + "T12:00:00");
 
-    return new Intl.DateTimeFormat("fa-IR", {
+    const parts = new Intl.DateTimeFormat("fa-IR", {
         calendar: "persian",
         weekday: "long",
         day: "numeric",
-        month: "long",
-        year: "numeric"
-    }).format(currentDate);
+        month: "long"
+    }).formatToParts(currentDate);
+
+    const weekday = parts.find(p => p.type === "weekday").value;
+    const day = parts.find(p => p.type === "day").value;
+    const month = parts.find(p => p.type === "month").value;
+
+    return `${weekday} ${day} ${month}`;
 
 }
 function updatePersianDate() {
-
-    const now = new Date();
-
-    todayDate.textContent = new Intl.DateTimeFormat("fa-IR", {
-        calendar: "persian",
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-    }).format(now);
-
+    todayDate.textContent = getPersianDate(
+        new Date().toLocaleDateString("en-CA")
+    );
 }
 updatePersianDate();
 
